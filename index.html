@@ -20,6 +20,7 @@ button.s{background:#222;color:#fff;border:1px solid #3a2430}
 .o{display:inline-flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;font-size:13px;padding:2px 8px;user-select:none}
 .o i{width:14px;height:14px;border-radius:50%;border:2px solid #ff4f93;display:block}.o.on i{background:#FFD400;border-color:#FFD400;box-shadow:0 0 7px #FFD400}
 .sl{display:flex;align-items:center;gap:8px;font-size:13px;margin:4px 0}.sl input{flex:1;accent-color:#ff4f93}
+.lc{margin-top:16px;border-top:1px solid #3a2430;padding-top:12px;display:none}.lc h3{color:#FFD400;font-size:15px;text-align:center;margin:0 0 10px}.lcd{background:rgba(20,16,20,.88);border:1px solid #3a2430;border-radius:12px;padding:10px;margin-bottom:12px;text-align:center}.lcd img{width:100%;border-radius:8px;display:block;margin-bottom:8px}.lcd b{color:#ff4f93;font-size:16px}.lcd small{display:block;color:#cbb;margin-top:2px}.lcd a{display:block;margin-top:8px;padding:11px;border-radius:8px;background:#FFD400;color:#000;font-weight:800;text-decoration:none}
 </style></head><body>
 <div id="bgl"><img id="bgi" alt="" src="https://cdn.phototourl.com/anon/2026-11-17-bb01fa71-73b8-464f-b8df-5c3291c52e7b.jpg" onerror="this.style.display='none';document.getElementById('bgt').style.display='block'"><div id="bgt" style="display:none">FF<br>KARAOKE</div></div>
 <main><h1 id="est">FF-KARAOKE</h1>
@@ -36,6 +37,7 @@ button.s{background:#222;color:#fff;border:1px solid #3a2430}
 <div id="fbox" style="display:none"><div class="frow"><button type="button" class="s" id="bF2" style="width:auto;margin:0;padding:10px 16px">📷 Tirar foto</button><img id="fp2" class="fp" alt=""></div></div>
 <button id="b2">Enviar pedido</button><button class="s" id="b3">Sair do perfil</button><div style="font-size:11px;color:#8a7;margin-top:6px;text-align:center">Ao sair do perfil, a sua foto é retirada do ecrã.</div></section>
 <section id="s3"><div class="big" id="st"></div><div class="big" id="pos"></div><div id="dbg" style="text-align:center;font-size:11px;color:#8a7;margin-top:8px"></div><button class="s" id="b4">Anular pedido</button></section>
+<div class="lc" id="lc"><h3>📍 Onde o Grupo FF faz os karaokes</h3><div id="lcl"></div></div>
 </main>
 <input type="file" id="fIn" accept="image/*" capture="user" style="display:none">
 <div id="ed"><div class="edb"><h2>A sua foto</h2>
@@ -97,10 +99,28 @@ $('fIn').onchange=function(){
 $('edNo').onclick=function(){$('ed').style.display='none'};
 $('edOk').onclick=function(){foto=pfinal();$('ed').style.display='none';['fp1','fp2'].forEach(function(i){$(i).src=foto;$(i).style.display='inline-block'})};
 
+
+var locOk=0;
+function gpsUrl(g){g=(g||'').trim();if(!g)return'';if(/^https?:\/\//i.test(g))return g;var m=g.match(/^(-?\d+(?:\.\d+)?)\s*[, ]\s*(-?\d+(?:\.\d+)?)$/);if(m)return'https://www.google.com/maps/dir/?api=1&destination='+m[1]+','+m[2];return'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(g)}
+function locs(){
+  var base=FB_DEFAULT.indexOf('__')<0?FB_DEFAULT:'';if(locOk||!base)return;locOk=1;
+  fetch(base+'/locais/v.json').then(function(r){return r.ok?r.json():null}).then(function(v){
+    var a=v?(Array.isArray(v)?v:Object.keys(v).map(function(k){return v[k]})):[];a=a.filter(function(x){return x&&x.n});
+    if(!a.length){locOk=0;return}
+    var o=$('lcl');o.innerHTML='';
+    a.forEach(function(x){var d=document.createElement('div');d.className='lcd';
+      if(x.i&&/^data:image\/jpeg;base64,/.test(x.i)){var im=document.createElement('img');im.alt=x.n;im.src=x.i;d.appendChild(im)}
+      var b=document.createElement('b');b.textContent=x.n;d.appendChild(b);
+      if(x.q){var s=document.createElement('small');s.textContent=x.q;d.appendChild(s)}
+      var u=gpsUrl(x.g);if(u){var l=document.createElement('a');l.href=u;l.target='_blank';l.rel='noopener';l.textContent='📍 Ir por GPS';d.appendChild(l)}
+      o.appendChild(d)});
+    $('lc').style.display='block';
+  }).catch(function(){locOk=0});
+}
 function render(){
   var a=getA();
-  if(!a){show(me.nome?'s2':'s1');return}
-  show('s3');
+  if(!a){show(me.nome?'s2':'s1');$('lc').style.display='none';return}
+  show('s3');locs();if(locOk)$('lc').style.display=$('lcl').children.length?'block':'none';
   if(a.st==='ok'){if(a.pos===0){$('st').textContent='É A SUA VEZ!';$('pos').textContent=''}else{$('st').textContent='PEDIDO CONFIRMADO';$('pos').innerHTML=a.pos>0?'A sua posição na fila: <b>'+(a.pos+1)+'º</b><br>Faltam <b>'+a.pos+'</b> '+(a.pos===1?'cantor':'cantores')+' antes de si':''}}
   else{$('st').textContent='O SEU PEDIDO FOI ENVIADO COM SUCESSO, MAS NEM TODAS AS MÚSICAS EXISTEM EM KARAOKE. AGUARDE PELA CONFIRMAÇÃO.';$('pos').textContent=''}
 }
