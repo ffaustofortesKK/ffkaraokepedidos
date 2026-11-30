@@ -29,6 +29,7 @@ button.s{background:#222;color:#fff;border:1px solid #3a2430}
 <label>Nome</label><input type="text" id="nome" autocomplete="off">
 <label>Telefone</label><input type="tel" id="tel" autocomplete="off">
 <label>Foto (opcional)</label><div class="frow"><button type="button" class="s" id="bF1" style="width:auto;margin:0;padding:10px 16px">📷 Tirar foto</button><img id="fp1" class="fp" alt=""></div>
+<div id="grp" style="display:none"><label>Quer fazer parte do Grupo de Karaoke?</label><div class="rd"><label><input type="radio" name="gr" value="s" checked> Sim</label><label><input type="radio" name="gr" value="n"> Não</label></div></div>
 <button id="b1">Continuar</button></section>
 <section id="s2"><h2 id="ola"></h2><div class="msg" id="aviso"></div>
 <label>Música / cantor que quer cantar</label><input type="text" id="mus" autocomplete="off">
@@ -51,6 +52,7 @@ button.s{background:#222;color:#fff;border:1px solid #3a2430}
 <script>
 (function(){
 var $=function(i){return document.getElementById(i)},P=new URLSearchParams(location.hash.slice(1)),C=P.get('c'),K=P.get('k'),B=(P.get('n')||'https://ntfy.sh').replace(/\/+$/,''),me={},foto='',es=null,PK={name:'ECDH',namedCurve:'P-256'};
+var GRUPO_WA='https://chat.whatsapp.com/IL6aun2LArq9d9NQ5D4eM9?s=cl&p=a&iam=2';if(P.get('g')==='1')$('grp').style.display='block';
 $('est').textContent=P.get('e')||P.get('p')||'FF-KARAOKE';document.title=($('est').textContent)+' · Pedidos de música';
 var SK='ffkc_'+C;
 function getA(){try{return JSON.parse(sessionStorage.getItem(SK))}catch(e){return null}}
@@ -67,7 +69,7 @@ function enc(o){
     var iv=crypto.getRandomValues(new Uint8Array(12));
     return crypto.subtle.encrypt({name:'AES-GCM',iv:iv},k,new TextEncoder().encode(JSON.stringify(o))).then(function(c){return{ek:ek,iv:b64u(iv),ct:b64u(c)}})});
 }
-var FB_DEFAULT='https://ffkaraoke-pedidos-default-rtdb.europe-west1.firebasedatabase.app',FF=P.get('f'),FBU=FF==='1'?(FB_DEFAULT.indexOf('__')<0?FB_DEFAULT:''):(FF&&FF.indexOf('http')===0?FF:'');
+var FB_DEFAULT='https://pedidosdemusicas-5bbe6-default-rtdb.europe-west1.firebasedatabase.app',FF=P.get('f'),FBU=FF==='1'?(FB_DEFAULT.indexOf('__')<0?FB_DEFAULT:''):(FF&&FF.indexOf('http')===0?FF:'');
 function send(t,m){
   if(FBU)return fetch(FBU+'/canais/'+t+'/msgs.json',{method:'POST',body:JSON.stringify({d:JSON.stringify(m),ts:{'.sv':'timestamp'}})}).then(function(r){if(!r.ok)throw new Error('o servidor recusou (HTTP '+r.status+')');return r.json().then(function(j){return{id:j.name}})});
   return fetch(B+'/'+t,{method:'POST',body:JSON.stringify(m)}).then(function(r){if(!r.ok)throw new Error('o servidor recusou (HTTP '+r.status+')');return r.json().catch(function(){return{}})});
@@ -104,7 +106,7 @@ var locOk=0;
 function gpsUrl(g){g=(g||'').trim();if(!g)return'';if(/^https?:\/\//i.test(g))return g;var m=g.match(/^(-?\d+(?:\.\d+)?)\s*[, ]\s*(-?\d+(?:\.\d+)?)$/);if(m)return'https://www.google.com/maps/dir/?api=1&destination='+m[1]+','+m[2];return'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(g)}
 function locs(){
   var base=FB_DEFAULT.indexOf('__')<0?FB_DEFAULT:'';if(locOk||!base)return;locOk=1;
-  fetch(base+'/locais/v.json').then(function(r){return r.ok?r.json():null}).then(function(v){
+  fetch(base+'/locais/'+C+'/v.json').then(function(r){return r.ok?r.json():null}).then(function(v){
     var a=v?(Array.isArray(v)?v:Object.keys(v).map(function(k){return v[k]})):[];a=a.filter(function(x){return x&&x.n});
     if(!a.length){locOk=0;return}
     var o=$('lcl');o.innerHTML='';
@@ -154,7 +156,7 @@ function hand(m){
 $('b1').onclick=function(){
   var n=$('nome').value.trim(),t=$('tel').value.replace(/\D/g,'');
   if(!n||t.length<9)return alert('Escreva o seu nome e um telefone válido.');
-  me={nome:n,tel:t};$('ola').textContent='Olá, '+n;
+  me={nome:n,tel:t};var gr=document.querySelector('[name=gr]:checked');if(P.get('g')==='1'&&gr&&gr.value==='s'){try{window.open(GRUPO_WA,'_blank')}catch(e){}}$('ola').textContent='Olá, '+n;
   
   aviso('');render();
 };
